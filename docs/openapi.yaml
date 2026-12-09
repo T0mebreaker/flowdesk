@@ -1,0 +1,1207 @@
+openapi: 3.0.3
+info:
+  title: FlowDesk JavaWeb 练习接口
+  version: 1.0.0
+  description: 前端现成，后端独立实现。接口与 docs/API接口文档.md 保持一致。全部响应统一 {code,message,data}。
+servers:
+- url: http://localhost:8080/api/v1
+  description: 本地 Spring Boot
+security:
+- bearerAuth: []
+tags:
+- name: Auth
+- name: Dashboard
+- name: Tickets
+- name: Comments
+- name: Users
+- name: Categories
+- name: Files
+paths:
+  /auth/login:
+    post:
+      tags:
+      - Auth
+      summary: 用户名密码登录
+      operationId: POST__auth_login
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    example: 0
+                  message:
+                    type: string
+                    example: success
+                  data:
+                    $ref: '#/components/schemas/LoginData'
+                required:
+                - code
+                - message
+                - data
+        '400':
+          description: 参数错误
+        '401':
+          description: 未认证
+        '403':
+          description: 无权限
+        '404':
+          description: 资源不存在
+        '409':
+          description: 业务冲突
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      security: []
+  /auth/me:
+    get:
+      tags:
+      - Auth
+      summary: 查询当前登录人
+      operationId: GET__auth_me
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    example: 0
+                  message:
+                    type: string
+                    example: success
+                  data:
+                    $ref: '#/components/schemas/UserVO'
+                required:
+                - code
+                - message
+                - data
+        '400':
+          description: 参数错误
+        '401':
+          description: 未认证
+        '403':
+          description: 无权限
+        '404':
+          description: 资源不存在
+        '409':
+          description: 业务冲突
+  /dashboard/summary:
+    get:
+      tags:
+      - Dashboard
+      summary: 工作台统计
+      operationId: GET__dashboard_summary
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    example: 0
+                  message:
+                    type: string
+                    example: success
+                  data:
+                    $ref: '#/components/schemas/SummaryVO'
+                required:
+                - code
+                - message
+                - data
+        '400':
+          description: 参数错误
+        '401':
+          description: 未认证
+        '403':
+          description: 无权限
+        '404':
+          description: 资源不存在
+        '409':
+          description: 业务冲突
+      description: ADMIN 可看全部；MEMBER 仅自己创建或指派的工单。
+  /tickets:
+    get:
+      tags:
+      - Tickets
+      summary: 条件分页查询工单
+      operationId: GET__tickets
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    example: 0
+                  message:
+                    type: string
+                    example: success
+                  data:
+                    $ref: '#/components/schemas/TicketPage'
+                required:
+                - code
+                - message
+                - data
+        '400':
+          description: 参数错误
+        '401':
+          description: 未认证
+        '403':
+          description: 无权限
+        '404':
+          description: 资源不存在
+        '409':
+          description: 业务冲突
+      description: 按 id DESC 排序，普通成员必须按 creator_id 或 assignee_id 范围过滤。
+      parameters:
+      - &id002
+        name: page
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+        in: query
+      - &id003
+        name: pageSize
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 10
+        in: query
+      - name: keyword
+        required: false
+        description: keyword
+        schema:
+          type: string
+        in: query
+      - name: status
+        required: false
+        description: status
+        schema:
+          type: string
+        in: query
+      - name: priority
+        required: false
+        description: priority
+        schema:
+          type: string
+        in: query
+      - name: categoryId
+        required: false
+        description: categoryId
+        schema:
+          type: integer
+          format: int64
+        in: query
+      - name: assigneeId
+        required: false
+        description: assigneeId
+        schema:
+          type: integer
+          format: int64
+        in: query
+    post:
+      tags:
+      - Tickets
+      summary: 创建工单
+      operationId: POST__tickets
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    example: 0
+                  message:
+                    type: string
+                    example: success
+                  data:
+                    $ref: '#/components/schemas/TicketVO'
+                required:
+                - code
+                - message
+                - data
+        '400':
+          description: 参数错误
+        '401':
+          description: 未认证
+        '403':
+          description: 无权限
+        '404':
+          description: 资源不存在
+        '409':
+          description: 业务冲突
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketInput'
+  /tickets/{id}:
+    get:
+      tags:
+      - Tickets
+      summary: 工单详情
+      operationId: GET__tickets_id
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    example: 0
+                  message:
+                    type: string
+                    example: success
+                  data:
+                    $ref: '#/components/schemas/TicketVO'
+                required:
+                - code
+                - message
+                - data
+        '400':
+          description: 参数错误
+        '401':
+          description: 未认证
+        '403':
+          description: 无权限
+        '404':
+          description: 资源不存在
+        '409':
+          description: 业务冲突
+      parameters:
+      - name: id
+        required: true
+        description: id
+        schema: &id001
+          type: integer
+          format: int64
+        in: path
+    put:
+      tags:
+      - Tickets
+      summary: 编辑工单（ADMIN/创建者）
+      operationId: PUT__tickets_id
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    example: 0
+                  message:
+                    type: string
+                    example: success
+                  data:
+                    $ref: '#/components/schemas/TicketVO'
+                required:
+                - code
+                - message
+                - data
+        '400':
+          description: 参数错误
+        '401':
+          description: 未认证
+        '403':
+          description: 无权限
+        '404':
+          description: 资源不存在
+        '409':
+          description: 业务冲突
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketInput'
+      parameters:
+      - name: id
+        required: true
+        description: id
+        schema: *id001
+        in: path
+    delete:
+      tags:
+      - Tickets
+      summary: 删除工单（ADMIN）
+      operationId: DELETE__tickets_id
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    example: 0
+                  message:
+                    type: string
+                    example: success
+                  data:
+                    nullable: true
+                required:
+                - code
+                - message
+                - data
+        '400':
+          description: 参数错误
+        '401':
+          description: 未认证
+        '403':
+          description: 无权限
+        '404':
+          description: 资源不存在
+        '409':
+          description: 业务冲突
+      parameters:
+      - name: id
+        required: true
+        description: id
+        schema: *id001
+        in: path
+  /tickets/{id}/status:
+    patch:
+      tags:
+      - Tickets
+      summary: 更新状态
+      operationId: PATCH__tickets_id_status
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    example: 0
+                  message:
+                    type: string
+                    example: success
+                  data:
+                    $ref: '#/components/schemas/TicketVO'
+                required:
+                - code
+                - message
+                - data
+        '400':
+          description: 参数错误
+        '401':
+          description: 未认证
+        '403':
+          description: 无权限
+        '404':
+          description: 资源不存在
+        '409':
+          description: 业务冲突
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum:
+                  - OPEN
+                  - IN_PROGRESS
+                  - RESOLVED
+                  - CLOSED
+              required:
+              - status
+      parameters:
+      - name: id
+        required: true
+        description: id
+        schema: *id001
+        in: path
+  /tickets/{id}/comments:
+    get:
+      tags:
+      - Comments
+      summary: 查看工单评论
+      operationId: GET__tickets_id_comments
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    example: 0
+                  message:
+                    type: string
+                    example: success
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/CommentVO'
+                required:
+                - code
+                - message
+                - data
+        '400':
+          description: 参数错误
+        '401':
+          description: 未认证
+        '403':
+          description: 无权限
+        '404':
+          description: 资源不存在
+        '409':
+          description: 业务冲突
+      parameters:
+      - name: id
+        required: true
+        description: id
+        schema: *id001
+        in: path
+    post:
+      tags:
+      - Comments
+      summary: 发表评论
+      operationId: POST__tickets_id_comments
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    example: 0
+                  message:
+                    type: string
+                    example: success
+                  data:
+                    $ref: '#/components/schemas/CommentVO'
+                required:
+                - code
+                - message
+                - data
+        '400':
+          description: 参数错误
+        '401':
+          description: 未认证
+        '403':
+          description: 无权限
+        '404':
+          description: 资源不存在
+        '409':
+          description: 业务冲突
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                content:
+                  type: string
+                  minLength: 1
+                  maxLength: 1000
+              required:
+              - content
+      parameters:
+      - name: id
+        required: true
+        description: id
+        schema: *id001
+        in: path
+  /tickets/{id}/comments/{commentId}:
+    delete:
+      tags:
+      - Comments
+      summary: 删除评论（作者/管理员）
+      operationId: DELETE__tickets_id_comments_commentId
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    example: 0
+                  message:
+                    type: string
+                    example: success
+                  data:
+                    nullable: true
+                required:
+                - code
+                - message
+                - data
+        '400':
+          description: 参数错误
+        '401':
+          description: 未认证
+        '403':
+          description: 无权限
+        '404':
+          description: 资源不存在
+        '409':
+          description: 业务冲突
+      parameters:
+      - name: id
+        required: true
+        description: id
+        schema: *id001
+        in: path
+      - name: commentId
+        required: true
+        description: commentId
+        schema: *id001
+        in: path
+  /users:
+    get:
+      tags:
+      - Users
+      summary: 分页查询用户（ADMIN）
+      operationId: GET__users
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    example: 0
+                  message:
+                    type: string
+                    example: success
+                  data:
+                    $ref: '#/components/schemas/UserPage'
+                required:
+                - code
+                - message
+                - data
+        '400':
+          description: 参数错误
+        '401':
+          description: 未认证
+        '403':
+          description: 无权限
+        '404':
+          description: 资源不存在
+        '409':
+          description: 业务冲突
+      parameters:
+      - *id002
+      - *id003
+      - name: keyword
+        required: false
+        description: keyword
+        schema:
+          type: string
+        in: query
+      - name: role
+        required: false
+        description: role
+        schema:
+          type: string
+        in: query
+    post:
+      tags:
+      - Users
+      summary: 创建用户（ADMIN）
+      operationId: POST__users
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    example: 0
+                  message:
+                    type: string
+                    example: success
+                  data:
+                    $ref: '#/components/schemas/UserVO'
+                required:
+                - code
+                - message
+                - data
+        '400':
+          description: 参数错误
+        '401':
+          description: 未认证
+        '403':
+          description: 无权限
+        '404':
+          description: 资源不存在
+        '409':
+          description: 业务冲突
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserInput'
+  /users/options:
+    get:
+      tags:
+      - Users
+      summary: 获取可指派的启用用户
+      operationId: GET__users_options
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    example: 0
+                  message:
+                    type: string
+                    example: success
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/UserOption'
+                required:
+                - code
+                - message
+                - data
+        '400':
+          description: 参数错误
+        '401':
+          description: 未认证
+        '403':
+          description: 无权限
+        '404':
+          description: 资源不存在
+        '409':
+          description: 业务冲突
+  /users/{id}/status:
+    patch:
+      tags:
+      - Users
+      summary: 启用或停用用户（ADMIN）
+      operationId: PATCH__users_id_status
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    example: 0
+                  message:
+                    type: string
+                    example: success
+                  data:
+                    nullable: true
+                required:
+                - code
+                - message
+                - data
+        '400':
+          description: 参数错误
+        '401':
+          description: 未认证
+        '403':
+          description: 无权限
+        '404':
+          description: 资源不存在
+        '409':
+          description: 业务冲突
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                enabled: &id005
+                  type: boolean
+              required:
+              - enabled
+      parameters:
+      - name: id
+        required: true
+        description: id
+        schema: *id001
+        in: path
+  /categories:
+    get:
+      tags:
+      - Categories
+      summary: 获取所有分类
+      operationId: GET__categories
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    example: 0
+                  message:
+                    type: string
+                    example: success
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/CategoryVO'
+                required:
+                - code
+                - message
+                - data
+        '400':
+          description: 参数错误
+        '401':
+          description: 未认证
+        '403':
+          description: 无权限
+        '404':
+          description: 资源不存在
+        '409':
+          description: 业务冲突
+    post:
+      tags:
+      - Categories
+      summary: 新增分类（ADMIN）
+      operationId: POST__categories
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    example: 0
+                  message:
+                    type: string
+                    example: success
+                  data:
+                    $ref: '#/components/schemas/CategoryVO'
+                required:
+                - code
+                - message
+                - data
+        '400':
+          description: 参数错误
+        '401':
+          description: 未认证
+        '403':
+          description: 无权限
+        '404':
+          description: 资源不存在
+        '409':
+          description: 业务冲突
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryInput'
+  /categories/{id}:
+    put:
+      tags:
+      - Categories
+      summary: 编辑分类（ADMIN）
+      operationId: PUT__categories_id
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    example: 0
+                  message:
+                    type: string
+                    example: success
+                  data:
+                    $ref: '#/components/schemas/CategoryVO'
+                required:
+                - code
+                - message
+                - data
+        '400':
+          description: 参数错误
+        '401':
+          description: 未认证
+        '403':
+          description: 无权限
+        '404':
+          description: 资源不存在
+        '409':
+          description: 业务冲突
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryInput'
+      parameters:
+      - name: id
+        required: true
+        description: id
+        schema: *id001
+        in: path
+    delete:
+      tags:
+      - Categories
+      summary: 删除未使用分类（ADMIN）
+      operationId: DELETE__categories_id
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    example: 0
+                  message:
+                    type: string
+                    example: success
+                  data:
+                    nullable: true
+                required:
+                - code
+                - message
+                - data
+        '400':
+          description: 参数错误
+        '401':
+          description: 未认证
+        '403':
+          description: 无权限
+        '404':
+          description: 资源不存在
+        '409':
+          description: 业务冲突
+      parameters:
+      - name: id
+        required: true
+        description: id
+        schema: *id001
+        in: path
+  /files/upload:
+    post:
+      tags:
+      - Files
+      summary: 上传图片（JPG/PNG/WebP，最大2MB）
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+              required:
+              - file
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    example: 0
+                  message:
+                    type: string
+                    example: success
+                  data:
+                    $ref: '#/components/schemas/FileUploadResult'
+                required:
+                - code
+                - message
+                - data
+        '400':
+          description: 参数错误
+        '401':
+          description: 未认证
+        '403':
+          description: 无权限
+        '404':
+          description: 资源不存在
+        '409':
+          description: 业务冲突
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    UserVO:
+      type: object
+      properties:
+        id: *id001
+        username: &id004
+          type: string
+        realName: *id004
+        role:
+          type: string
+          enum:
+          - ADMIN
+          - MEMBER
+        enabled: *id005
+        createdAt:
+          type: string
+          example: '2026-11-24T10:00:00'
+    CategoryVO:
+      type: object
+      properties:
+        id: *id001
+        name: *id004
+        description: *id004
+    TicketVO:
+      type: object
+      properties:
+        id: *id001
+        title: *id004
+        description: *id004
+        categoryId: *id001
+        categoryName: *id004
+        creatorId: *id001
+        creatorName: *id004
+        assigneeId:
+          type: integer
+          format: int64
+          nullable: true
+        assigneeName: *id004
+        priority:
+          type: string
+          enum:
+          - LOW
+          - MEDIUM
+          - HIGH
+          - URGENT
+        status:
+          type: string
+          enum:
+          - OPEN
+          - IN_PROGRESS
+          - RESOLVED
+          - CLOSED
+        dueAt:
+          type: string
+          nullable: true
+          example: '2026-11-27T18:00:00'
+        imageUrl: *id004
+        createdAt: *id004
+        updatedAt: *id004
+    CommentVO:
+      type: object
+      properties:
+        id: *id001
+        ticketId: *id001
+        userId: *id001
+        userName: *id004
+        content: *id004
+        createdAt: *id004
+    TicketInput:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 100
+        description:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        categoryId: *id001
+        assigneeId:
+          type: integer
+          format: int64
+          nullable: true
+        priority:
+          type: string
+          enum:
+          - LOW
+          - MEDIUM
+          - HIGH
+          - URGENT
+        dueAt:
+          type: string
+          nullable: true
+          example: '2026-11-27T18:00:00'
+        imageUrl:
+          type: string
+          default: ''
+      required:
+      - title
+      - description
+      - categoryId
+      - priority
+    UserInput:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 3
+          maxLength: 30
+          pattern: ^[a-zA-Z0-9_]+$
+        password:
+          type: string
+          minLength: 6
+          maxLength: 72
+        realName:
+          type: string
+          minLength: 1
+          maxLength: 50
+        role:
+          type: string
+          enum:
+          - ADMIN
+          - MEMBER
+      required:
+      - username
+      - password
+      - realName
+      - role
+    CategoryInput:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 40
+        description:
+          type: string
+          maxLength: 200
+      required:
+      - name
+    TicketPage:
+      type: object
+      properties:
+        records:
+          type: array
+          items:
+            $ref: '#/components/schemas/TicketVO'
+        total: &id006
+          type: integer
+          format: int32
+        page: *id006
+        pageSize: *id006
+    UserPage:
+      type: object
+      properties:
+        records:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserVO'
+        total: *id006
+        page: *id006
+        pageSize: *id006
+    LoginRequest:
+      type: object
+      properties:
+        username: *id004
+        password: *id004
+      required:
+      - username
+      - password
+    LoginData:
+      type: object
+      properties:
+        token: *id004
+        user:
+          $ref: '#/components/schemas/UserVO'
+    UserOption:
+      type: object
+      properties:
+        id: *id001
+        realName: *id004
+    SummaryVO:
+      type: object
+      properties:
+        total: *id006
+        open: *id006
+        inProgress: *id006
+        resolved: *id006
+        closed: *id006
+        urgent: *id006
+        byCategory:
+          type: array
+          items:
+            type: object
+            properties:
+              name: *id004
+              count: *id006
+        recentTickets:
+          type: array
+          items:
+            $ref: '#/components/schemas/TicketVO'
+    FileUploadResult:
+      type: object
+      properties:
+        url: *id004
+        originalName: *id004
