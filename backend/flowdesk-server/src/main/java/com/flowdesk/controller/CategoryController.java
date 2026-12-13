@@ -1,12 +1,12 @@
 package com.flowdesk.controller;
 
 import com.flowdesk.common.Result;
+import com.flowdesk.dto.CategoryDTO;
 import com.flowdesk.service.CategoryService;
 import com.flowdesk.vo.CategoryVO;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -20,10 +20,17 @@ public class CategoryController {
 
     private final CategoryService categoryService;
 
-    //分类管理的入口
+    //分类管理的种类查询的入口
     @GetMapping
     public Result<List<CategoryVO>> categoryList(){
         return Result.success(categoryService.categoryList());
+    }
+
+    //分类管理的新增
+    @PostMapping
+    public Result<CategoryVO> categoryAdd(
+            @Valid @RequestBody CategoryDTO categoryDTO){
+        return Result.success(categoryService.categoryAdd(categoryDTO));
     }
 
 }

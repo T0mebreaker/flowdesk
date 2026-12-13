@@ -1,5 +1,6 @@
 package com.flowdesk.service.impl;
 
+import com.flowdesk.dto.CategoryDTO;
 import com.flowdesk.entity.Category;
 import com.flowdesk.mapper.CategoryMapper;
 import com.flowdesk.service.CategoryService;
@@ -7,6 +8,7 @@ import com.flowdesk.vo.CategoryVO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -17,6 +19,7 @@ public class CategoryServiceImpl implements CategoryService {
 
     private final CategoryMapper categoryMapper;
 
+    //返回所有类型
     @Override
     public List<CategoryVO> categoryList() {
 //        //1 利用mapper层查询数据
@@ -40,5 +43,22 @@ public class CategoryServiceImpl implements CategoryService {
                     return categoryVO;
                 }).toList();
 
+    }
+
+    //新增类型，并根据新增类型的id返回该新类型
+    @Override
+    @Transactional
+    public CategoryVO categoryAdd(CategoryDTO categoryDTO){
+        //1 插入新的类型，并返回插入后的id
+        Category category = new Category();
+        BeanUtils.copyProperties(categoryDTO, category);
+//        Long id = categoryMapper.categoryAdd(category);
+//        CategoryVO categoryVO = new CategoryVO();
+//        BeanUtils.copyProperties(categoryMapper.categorySearchById(id), categoryVO);
+        categoryMapper.categoryAdd(category);
+        Long id = category.getId();
+        CategoryVO categoryVO = new CategoryVO();
+        BeanUtils.copyProperties(categoryMapper.categorySearchById(id), categoryVO);
+        return categoryVO;
     }
 }

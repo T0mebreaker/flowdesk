@@ -1,5 +1,6 @@
 package com.flowdesk.service;
 
+import com.flowdesk.dto.CategoryDTO;
 import com.flowdesk.vo.CategoryVO;
 
 import java.util.List;
@@ -8,4 +9,6 @@ import java.util.List;
 public interface CategoryService {
     
     List<CategoryVO> categoryList();
+
+    CategoryVO categoryAdd(CategoryDTO categoryDTO);
 }
