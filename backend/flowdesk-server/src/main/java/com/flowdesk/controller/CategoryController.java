@@ -1,7 +1,6 @@
 package com.flowdesk.controller;
 
 import com.flowdesk.common.Result;
-import com.flowdesk.entity.Category;
 import com.flowdesk.service.CategoryService;
 import com.flowdesk.vo.CategoryVO;
 import lombok.RequiredArgsConstructor;

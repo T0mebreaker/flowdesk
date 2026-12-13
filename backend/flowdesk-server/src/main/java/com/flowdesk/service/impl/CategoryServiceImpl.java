@@ -19,19 +19,26 @@ public class CategoryServiceImpl implements CategoryService {
 
     @Override
     public List<CategoryVO> categoryList() {
-        //1 利用mapper层查询数据
-        List<Category> categories = categoryMapper.categoryList();
+//        //1 利用mapper层查询数据
+//        List<Category> categories = categoryMapper.categoryList();
+//
+//        //2 将持久层数据转化为回传类型数据(重点)
+//        List<CategoryVO> categoryVOs = categories.stream()
+//                .map(category -> {
+//                    CategoryVO categoryVO = new CategoryVO();
+//                    BeanUtils.copyProperties(category, categoryVO);
+//                    return categoryVO;
+//                }).toList();
+//
+//        //返回结果
+//        return categoryVOs;
 
-        //2 将持久层数据转化为回传类型数据(重点)
-        List<CategoryVO> CategoryVOs = categories.stream()
+        return categoryMapper.categoryList().stream()
                 .map(category -> {
                     CategoryVO categoryVO = new CategoryVO();
                     BeanUtils.copyProperties(category, categoryVO);
                     return categoryVO;
                 }).toList();
-
-        //返回结果
-        return CategoryVOs;
 
     }
 }
