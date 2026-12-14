@@ -48,10 +48,13 @@ public class CategoryServiceImpl implements CategoryService {
     //新增类型，并根据新增类型的id返回该新类型
     @Override
     @Transactional
-    public CategoryVO categoryAdd(CategoryDTO categoryDTO){
+    public CategoryVO categoryAdd(CategoryDTO categoryDTO) {
         //1 插入新的类型，并返回插入后的id
         Category category = new Category();
         BeanUtils.copyProperties(categoryDTO, category);
+        if (category.getDescription() == null) {
+            category.setDescription("");
+        }
 //        Long id = categoryMapper.categoryAdd(category);
 //        CategoryVO categoryVO = new CategoryVO();
 //        BeanUtils.copyProperties(categoryMapper.categorySearchById(id), categoryVO);
@@ -59,6 +62,17 @@ public class CategoryServiceImpl implements CategoryService {
         Long id = category.getId();
         CategoryVO categoryVO = new CategoryVO();
         BeanUtils.copyProperties(categoryMapper.categorySearchById(id), categoryVO);
+        return categoryVO;
+    }
+
+    //修改类型，并根据新的类型回传CategoryVO
+    @Override
+    public CategoryVO categoryModify(Long id, CategoryDTO categoryDTO){
+        Category category = new Category();
+        BeanUtils.copyProperties(categoryDTO, category);
+        categoryMapper.categoryUpdate(id, category);
+        CategoryVO categoryVO = new CategoryVO();
+        BeanUtils.copyProperties(category, categoryVO);
         return categoryVO;
     }
 }

@@ -2,10 +2,7 @@ package com.flowdesk.mapper;
 
 import com.flowdesk.dto.CategoryDTO;
 import com.flowdesk.entity.Category;
-import org.apache.ibatis.annotations.Insert;
-import org.apache.ibatis.annotations.Mapper;
-import org.apache.ibatis.annotations.Options;
-import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.*;
 
 import java.util.List;
 
@@ -27,7 +24,7 @@ public interface CategoryMapper {
             VALUES (#{name}, #{description})
             """)
     @Options(useGeneratedKeys = true, keyProperty = "id")
-    Long categoryAdd(Category category);
+    int categoryAdd(Category category);
 
     //根据id查询
     @Select("""
@@ -36,4 +33,14 @@ public interface CategoryMapper {
             WHERE id = #{id}
             """)
     Category categorySearchById(Long id);
+
+    //分类管理的修改
+    @Update("""
+            Update ticket_category 
+            SET name = #{name},
+                description = #{description}      
+            WHERE id = #{id}
+            """)
+    @Options(useGeneratedKeys = true, keyProperty = "id")
+    int categoryUpdate(Long id, Category category);
 }

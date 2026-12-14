@@ -5,6 +5,7 @@ import com.flowdesk.dto.CategoryDTO;
 import com.flowdesk.service.CategoryService;
 import com.flowdesk.vo.CategoryVO;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -31,6 +32,15 @@ public class CategoryController {
     public Result<CategoryVO> categoryAdd(
             @Valid @RequestBody CategoryDTO categoryDTO){
         return Result.success(categoryService.categoryAdd(categoryDTO));
+    }
+
+    //19 分类修改
+    @PutMapping("/{id}")
+    public Result<CategoryVO> categoryModify(
+            @PathVariable @Positive Long id,
+            @RequestBody @Valid CategoryDTO categoryDTO){
+        return Result.success(categoryService.categoryModify(id, categoryDTO));
+
     }
 
 }

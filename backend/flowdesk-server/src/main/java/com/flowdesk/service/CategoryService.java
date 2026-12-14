@@ -11,4 +11,6 @@ public interface CategoryService {
     List<CategoryVO> categoryList();
 
     CategoryVO categoryAdd(CategoryDTO categoryDTO);
+
+    CategoryVO categoryModify(Long id, CategoryDTO categoryDTO);
 }
