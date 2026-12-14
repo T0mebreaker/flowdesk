@@ -68,9 +68,14 @@ public class CategoryServiceImpl implements CategoryService {
     //修改类型，并根据新的类型回传CategoryVO
     @Override
     public CategoryVO categoryModify(Long id, CategoryDTO categoryDTO){
+        //问题是这里传入了两个参数，但 SQL 却直接使用了 #{name} 和 #{description}
+//        Category category = new Category();
+//        BeanUtils.copyProperties(categoryDTO, category);
+//        categoryMapper.categoryUpdate(id, category);
         Category category = new Category();
         BeanUtils.copyProperties(categoryDTO, category);
-        categoryMapper.categoryUpdate(id, category);
+        category.setId(id);
+        categoryMapper.categoryUpdate(category);
         CategoryVO categoryVO = new CategoryVO();
         BeanUtils.copyProperties(category, categoryVO);
         return categoryVO;

@@ -42,5 +42,5 @@ public interface CategoryMapper {
             WHERE id = #{id}
             """)
     @Options(useGeneratedKeys = true, keyProperty = "id")
-    int categoryUpdate(Long id, Category category);
+    int categoryUpdate(Category category);
 }
