@@ -40,7 +40,16 @@ public class CategoryController {
             @PathVariable @Positive Long id,
             @RequestBody @Valid CategoryDTO categoryDTO){
         return Result.success(categoryService.categoryModify(id, categoryDTO));
+    }
 
+    //20 删除分类
+    @DeleteMapping("/{id}")
+    public Result<Void> categoryDelete(
+            @PathVariable @Positive Long id) {
+
+        categoryService.categoryDelete(id);
+
+        return Result.success();
     }
 
 }

@@ -13,4 +13,6 @@ public interface CategoryService {
     CategoryVO categoryAdd(CategoryDTO categoryDTO);
 
     CategoryVO categoryModify(Long id, CategoryDTO categoryDTO);
+
+    void categoryDelete(Long id);
 }

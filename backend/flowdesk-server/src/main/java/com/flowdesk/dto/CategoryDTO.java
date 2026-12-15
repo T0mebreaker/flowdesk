@@ -7,6 +7,7 @@ import lombok.Data;
 @Data
 public class CategoryDTO {
 
+    //不允许空值，空格，存在
     @NotBlank
     @Size(max = 40, message = "分类名称不能超过40个字符")
     private String name;

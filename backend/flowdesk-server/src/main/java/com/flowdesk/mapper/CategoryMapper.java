@@ -41,6 +41,20 @@ public interface CategoryMapper {
                 description = #{description}      
             WHERE id = #{id}
             """)
-    @Options(useGeneratedKeys = true, keyProperty = "id")
     int categoryUpdate(Category category);
+
+    //查询该分类被多少个工单引用
+    @Select("""
+        SELECT COUNT(*)
+        FROM ticket
+        WHERE category_id = #{id}
+        """)
+    long countTicketsByCategoryId(Long id);
+
+    //删除分类
+    @Delete("""
+        DELETE FROM ticket_category
+        WHERE id = #{id}
+        """)
+    int categoryDelete(Long id);
 }
