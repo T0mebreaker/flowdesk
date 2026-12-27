@@ -36,9 +36,9 @@ public interface CategoryMapper {
 
     //分类管理的修改
     @Update("""
-            Update ticket_category 
+            Update ticket_category
             SET name = #{name},
-                description = #{description}      
+                description = #{description}
             WHERE id = #{id}
             """)
     int categoryUpdate(Category category);
